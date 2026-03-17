@@ -7,13 +7,13 @@
             "isBought": false
         },
         {
-            "id": "1",
+            "id": "2",
             "name": "Bread",
             "amount": 1,
             "isBought": false
         },
         {
-            "id": "1",
+            "id": "3",
             "name": "Sausage",
             "amount": 10,
             "isBought": false
