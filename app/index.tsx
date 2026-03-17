@@ -1,77 +1,102 @@
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { Link, Stack } from 'expo-router';
-import { MoonStarIcon, StarIcon, SunIcon } from 'lucide-react-native';
+import { Stack } from 'expo-router';
+import { MoonStarIcon, SunIcon } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import * as React from 'react';
-import { Image, type ImageStyle, View } from 'react-native';
-
-const LOGO = {
-  light: require('@/assets/images/react-native-reusables-light.png'),
-  dark: require('@/assets/images/react-native-reusables-dark.png'),
-};
+import { useEffect } from 'react';
+import { FlatList, useWindowDimensions } from 'react-native';
+import GroceryItemRow from '@/components/grocery-item-row';
+import { createGroceryItem, getGroceryItems } from '@/api/grocery-items';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 const SCREEN_OPTIONS = {
-  title: 'React Native Reusables',
-  headerTransparent: true,
-  headerRight: () => <ThemeToggle />,
-};
-
-const IMAGE_STYLE: ImageStyle = {
-  height: 76,
-  width: 76,
+    // headerShown: false,
+    title: 'Grocery List App',
+    headerTransparent: false,
+    headerRight: () => <ThemeToggle />,
 };
 
 export default function Screen() {
-  const { colorScheme } = useColorScheme();
+    const { width } = useWindowDimensions();
+    const [columnsNumber, setColumnsNumber] = React.useState(1);
 
-  return (
-    <>
-      <Stack.Screen options={SCREEN_OPTIONS} />
-      <View className="flex-1 items-center justify-center gap-8 p-4">
-        <Image source={LOGO[colorScheme ?? 'light']} style={IMAGE_STYLE} resizeMode="contain" />
-        <View className="gap-2 p-4">
-          <Text className="ios:text-foreground font-mono text-sm text-muted-foreground">
-            1. Edit <Text variant="code">app/index.tsx</Text> to get started.
-          </Text>
-          <Text className="ios:text-foreground font-mono text-sm text-muted-foreground">
-            2. Save to see your changes instantly.
-          </Text>
-        </View>
-        <View className="flex-row gap-2">
-          <Link href="https://reactnativereusables.com" asChild>
-            <Button>
-              <Text>Browse the Docs</Text>
-            </Button>
-          </Link>
-          <Link href="https://github.com/founded-labs/react-native-reusables" asChild>
-            <Button variant="ghost">
-              <Text>Star the Repo</Text>
-              <Icon as={StarIcon} />
-            </Button>
-          </Link>
-        </View>
-      </View>
-    </>
-  );
+    const queryClient = useQueryClient();
+
+    const getNumColumns = (windowWidth: number) => {
+        console.log(windowWidth);
+        if (windowWidth < 768) return 1;
+        else return Math.floor(windowWidth / 384);
+    };
+
+    const itemsQuery = useQuery({
+        queryKey: ['grocery-items'],
+        queryFn: getGroceryItems,
+    });
+
+    const addItemMutation = useMutation({
+        mutationFn: createGroceryItem,
+        onSuccess: (data) => {
+            console.log(data);
+            queryClient.invalidateQueries({ queryKey: ['grocery-items'] });
+        },
+        onError: (err) => {
+            console.log(err.message);
+        },
+    });
+
+    function handleAddItem() {
+        addItemMutation.mutate();
+    }
+
+    useEffect(() => {
+        setColumnsNumber(getNumColumns(width));
+    }, [width]);
+
+    return (
+        <>
+            <Stack.Screen options={SCREEN_OPTIONS} />
+
+            <FlatList
+                data={itemsQuery.data}
+                keyExtractor={(item) => item.id}
+                contentContainerClassName={'flex-1 items-stretch justify-start gap-8 p-4'}
+                numColumns={columnsNumber}
+                key={columnsNumber}
+                renderItem={({ item }) => (
+                    <GroceryItemRow
+                        item={item}
+                        // className={cn(columnsNumber > 1 ? 'flex-1' : '')}
+                    />
+                )}
+                ListFooterComponent={() => (
+                    <Button onPress={handleAddItem}>
+                        <Text>Add Item</Text>
+                    </Button>
+                )}
+                columnWrapperStyle={columnsNumber === 1 ? undefined : { gap: 30, flex: 1 }}
+                // columnWrapperStyle={{gap: 24, flex: 1}}
+            />
+        </>
+    );
 }
 
 const THEME_ICONS = {
-  light: SunIcon,
-  dark: MoonStarIcon,
+    light: SunIcon,
+    dark: MoonStarIcon,
 };
 
 function ThemeToggle() {
-  const { colorScheme, toggleColorScheme } = useColorScheme();
+    const { colorScheme, toggleColorScheme } = useColorScheme();
 
-  return (
-    <Button
-      onPressIn={toggleColorScheme}
-      size="icon"
-      variant="ghost"
-      className="ios:size-9 rounded-full web:mx-4">
-      <Icon as={THEME_ICONS[colorScheme ?? 'light']} className="size-5" />
-    </Button>
-  );
+    return (
+        <Button
+            onPressIn={toggleColorScheme}
+            size="icon"
+            variant="ghost"
+            className="ios:size-9 rounded-full web:mx-4">
+            <Icon as={THEME_ICONS[colorScheme ?? 'light']} className="size-5" />
+        </Button>
+    );
 }

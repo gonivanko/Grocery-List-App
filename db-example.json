@@ -1,0 +1,23 @@
+{
+    "grocery-items": [
+        {
+            "id": "1",
+            "name": "Apple",
+            "amount": 3,
+            "isBought": false
+        },
+        {
+            "id": "1",
+            "name": "Bread",
+            "amount": 1,
+            "isBought": false
+        },
+        {
+            "id": "1",
+            "name": "Sausage",
+            "amount": 10,
+            "isBought": false
+        }
+    ],
+    "$schema": "./node_modules/json-server/schema.json"
+}
