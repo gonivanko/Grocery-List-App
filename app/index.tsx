@@ -12,7 +12,6 @@ import { createGroceryItem, getGroceryItems } from '@/api/grocery-items';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 const SCREEN_OPTIONS = {
-    // headerShown: false,
     title: 'Grocery List App',
     headerTransparent: false,
     headerRight: () => <ThemeToggle />,
@@ -25,7 +24,6 @@ export default function Screen() {
     const queryClient = useQueryClient();
 
     const getNumColumns = (windowWidth: number) => {
-        console.log(windowWidth);
         if (windowWidth < 768) return 1;
         else return Math.floor(windowWidth / 384);
     };
@@ -38,7 +36,6 @@ export default function Screen() {
     const addItemMutation = useMutation({
         mutationFn: createGroceryItem,
         onSuccess: (data) => {
-            console.log(data);
             queryClient.invalidateQueries({ queryKey: ['grocery-items'] });
         },
         onError: (err) => {
@@ -76,7 +73,6 @@ export default function Screen() {
                     </Button>
                 )}
                 columnWrapperStyle={columnsNumber === 1 ? undefined : { gap: 30, flex: 1 }}
-                // columnWrapperStyle={{gap: 24, flex: 1}}
             />
         </>
     );

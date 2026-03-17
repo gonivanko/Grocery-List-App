@@ -26,8 +26,6 @@ const GroceryItemRow = ({
     const maxAmount = 999;
     const minAmount = 1;
 
-    console.log(item);
-
     const queryClient = useQueryClient();
 
     const updateItemMutation = useMutation({
