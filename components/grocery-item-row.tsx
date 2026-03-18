@@ -1,4 +1,4 @@
-import { TouchableOpacity, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import React from 'react';
 
 import { deleteGroceryItem, GroceryItem, updateGroceryItem } from '@/api/grocery-items';
@@ -77,11 +77,13 @@ const GroceryItemRow = ({
     };
 
     return (
-        <View className={cn('flex-row items-center gap-4', className ? className : '')}>
-            <TouchableOpacity
+        <View className={cn('flex-row items-center gap-6', className ? className : '')}>
+            <Pressable
                 className={'w-28 flex-1'}
                 onPress={() => setEditing(true)}
-                onBlur={() => setEditing(false)}>
+                onBlur={() => {
+                    if (newName !== '') setEditing(false);
+                }}>
                 {isEditing ? (
                     <Input
                         placeholder={'Item name...'}
@@ -104,7 +106,7 @@ const GroceryItemRow = ({
                         {name}
                     </Text>
                 )}
-            </TouchableOpacity>
+            </Pressable>
             <View className={'flex-row gap-2'}>
                 <Button
                     onPress={() => {
@@ -125,7 +127,7 @@ const GroceryItemRow = ({
                     }}
                     inputMode={'numeric'}
                     maxLength={3}
-                    className={'w-16'}
+                    className={'w-14'}
                     editable={!isBought}
                 />
                 <Button
